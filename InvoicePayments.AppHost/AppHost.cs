@@ -47,9 +47,6 @@ else
         .WithContainerName("invoice-payments-state")
         .WithDataVolume("invoice-payments-state-data");
 
-    // Makes the Dapr sidecar wait for Valkey (see FlowDaprSidecarAnnotations.cs).
-    builder.Services.AddEventingSubscriber<FlowDaprSidecarAnnotations>();
-
     api.WithReference(stateStore)
        .WaitFor(stateStore)
        .WithDaprSidecar(new DaprSidecarOptions
@@ -57,6 +54,10 @@ else
            AppId = "invoice-payments",
            ResourcesPaths = ["resources"]
        });
+
+    // Makes the Dapr sidecar wait for Valkey (see FlowDaprSidecarAnnotations.cs). Registered after
+    // WithDaprSidecar so the sidecar resource exists when the subscriber runs.
+    builder.Services.AddEventingSubscriber<FlowDaprSidecarAnnotations>();
 
     // The Diagrid Dapr Dev Dashboard shows the workflow runs, sidecars and components.
     builder.AddExecutable("dev-dashboard", "diagrid-dev-dashboard", ".",

@@ -18,12 +18,7 @@ class FlowDaprSidecarAnnotations : IDistributedApplicationEventingSubscriber
         {
             var resourceMap = @event.Model.Resources.ToDictionary(r => r.Name, r => r);
 
-            // Only present in local mode; in Diagrid mode there is no sidecar and no statestore.
-            if (resourceMap.TryGetValue("invoice-payments-dapr-cli", out var sidecar)
-                && resourceMap.TryGetValue("statestore", out var stateStore))
-            {
-                sidecar.Annotations.Add(new WaitAnnotation(stateStore, WaitType.WaitUntilHealthy));
-            }
+            resourceMap["invoice-payments-dapr-cli"].Annotations.Add(new WaitAnnotation(resourceMap["statestore"], WaitType.WaitUntilHealthy));
 
             return Task.CompletedTask;
         });
