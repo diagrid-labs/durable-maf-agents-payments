@@ -1,4 +1,6 @@
 using CommunityToolkit.Aspire.Hosting.Dapr;
+using Aspire.Hosting.Lifecycle;
+using InvoicePayments.AppHost;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
@@ -12,11 +14,11 @@ var catalystGrpc = builder.Configuration["DAPR_GRPC_ENDPOINT"];
 var useCatalyst = !string.IsNullOrWhiteSpace(catalystGrpc);
 
 // A mock payment provider that honours the Idempotency-Key header.
-var gateway = builder.AddProject<Projects.InvoicePayments_PaymentGateway>("payment-gateway")
+var gateway = builder.AddDotnetProject("payment-gateway", "../InvoicePayments.PaymentGateway/InvoicePayments.PaymentGateway.csproj")
     .WithEnvironment("OUTPUT_DIR", outputDir)
     .WithEndpoint("http", endpoint => endpoint.Port = 5091);
 
-var api = builder.AddProject<Projects.InvoicePayments_ApiService>("invoice-payments")
+var api = builder.AddDotnetProject("invoice-payments", "../InvoicePayments.ApiService/InvoicePayments.ApiService.csproj")
     .WithReference(gateway)
     .WaitFor(gateway)
     .WithEnvironment("DATA_DIR", dataDir)
@@ -40,8 +42,13 @@ else
     var statePassword = builder.AddParameter("state-password", "state-store-123", secret: true);
     var stateStore = builder
         .AddValkey("statestore", 16379, statePassword)
+        // The image tag is pinned to an exact version and bumped by hand (Dependabot can't see tags in C#).
+        .WithImageTag("9.2.1")
         .WithContainerName("invoice-payments-state")
         .WithDataVolume("invoice-payments-state-data");
+
+    // Makes the Dapr sidecar wait for Valkey (see FlowDaprSidecarAnnotations.cs).
+    builder.Services.AddEventingSubscriber<FlowDaprSidecarAnnotations>();
 
     api.WithReference(stateStore)
        .WaitFor(stateStore)

@@ -5,8 +5,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Dapr.Workflow" Version="1.18.10" />
-    <PackageReference Include="Diagrid.AI.Microsoft.AgentFramework" Version="1.2.0" />
+    <PackageReference Include="Dapr.Workflow" Version="1.19.1" />
+    <!-- Diagrid.AI.Microsoft.AgentFramework 1.2.1 still depends on these at 1.18.4. Keep them on the Dapr 1.19.1 line. -->
+    <PackageReference Include="Dapr.AI" Version="1.19.1" />
+    <PackageReference Include="Dapr.AI.Microsoft.Extensions" Version="1.19.1" />
+    <PackageReference Include="Dapr.Metadata" Version="1.19.1" />
+    <PackageReference Include="Dapr.StateManagement" Version="1.19.1" />
+    <PackageReference Include="Diagrid.AI.Microsoft.AgentFramework" Version="1.2.1" />
   </ItemGroup>
 
   <ItemGroup>
