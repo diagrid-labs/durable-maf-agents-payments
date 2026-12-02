@@ -6,3 +6,5 @@ out/
 *.user
 .env
 InvoicePayments.AppHost/secrets.json
+
+.ci-shared/

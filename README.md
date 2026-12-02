@@ -58,7 +58,7 @@ For each pending invoice, `PaymentRunWorkflow` does the following:
 | `InvoicePayments.ApiService` | The workflow, activities, agents and the HTTP API (port 5090). |
 | `InvoicePayments.PaymentGateway` | Mock payment provider that honours `Idempotency-Key` (port 5091). |
 | `InvoicePayments.ServiceDefaults` | Shared Aspire service defaults (OpenTelemetry, health checks). |
-| `InvoicePayments.Tests` | Unit tests for the checks, policy, idempotency keys and payment store. |
+| `InvoicePayments.Tests` | Unit tests for the workflow paths, the activities, the parsing of model answers, the checks, policy, idempotency keys and payment store. |
 | `data/` | Sample invoices (`INV-1001` to `INV-1008`) and purchase orders. |
 
 ### HTTP API
@@ -76,9 +76,29 @@ authorization before you expose the API.
 
 ## Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download). `global.json` pins 10.0.400 or a later patch.
+- The [Aspire CLI](https://aspire.dev/get-started/install-cli/), pinned to 17.0.0 (an Aspire 13 CLI can't run this AppHost). Install it with:
+
+  ```shell
+  curl -sSL https://aka.ms/aspire/get/install.sh | bash -s -- --version 17.0.0
+  ```
+
+  On Windows, in PowerShell:
+
+  ```powershell
+  & ([scriptblock]::Create((irm https://aka.ms/aspire/get/install.ps1))) -Version 17.0.0
+  ```
+
 - [Docker](https://www.docker.com/products/docker-desktop/) (or another container runtime). Aspire uses it for the Valkey state store.
-- [Dapr CLI](https://docs.dapr.io/getting-started/install-dapr-cli/), initialized with `dapr init`
+- The [Dapr CLI](https://docs.dapr.io/getting-started/install-dapr-cli/) 1.19.1 with the 1.19.2 runtime (placement and scheduler services included). If you have an older Dapr installed, start clean:
+
+  ```shell
+  dapr uninstall --all
+  dapr init --runtime-version 1.19.2
+  dapr --version
+  ```
+
+  `dapr --version` should show CLI version 1.19.1 and runtime version 1.19.2.
 - [Diagrid Dapr Dev Dashboard](https://github.com/diagridio/dev-dashboard) (`diagrid-dev-dashboard` on your `PATH`). The AppHost starts it on port 9090.
 - An [OpenAI API key](https://platform.openai.com/api-keys). The agents use `gpt-4.1-mini` through a Dapr conversation component.
 - For the Diagrid path only: a [Diagrid](https://catalyst.diagrid.io/) account and the [Diagrid CLI](https://docs.diagrid.io/getting-started/install-cli).
